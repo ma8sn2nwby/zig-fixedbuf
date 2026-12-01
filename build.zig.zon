@@ -1,0 +1,13 @@
+.{
+    .name = .fixedbuf,
+    .version = "0.1.0",
+    .fingerprint = 0xd2a53e3620ca64b6,
+    .minimum_zig_version = "0.14.1",
+    .paths = .{
+        "build.zig",
+        "build.zig.zon",
+        "src",
+        "README.md",
+        "LICENSE",
+    },
+}
