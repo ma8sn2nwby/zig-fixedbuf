@@ -72,14 +72,32 @@ for (values.constSlice()) |v| {
 `slice`/`constSlice`, `pop`, `clearRetainingCapacity`, `remainingCapacity`,
 `isFull`, `isEmpty`, `eql` and an `Iterator`.
 
+## Ring buffer
+
+For FIFO work there is `RingBuf(T, capacity)` in `src/ring/ring.zig`. It uses the
+same inline storage and comptime validation, but pops from the head instead of
+the tail, so a consumer does not shift elements. `push` reports `error.Full`
+rather than overwriting.
+
+```zig
+var queue = fixedbuf.RingBuf(u32, 8).init();
+queue.push(7) catch unreachable;
+if (queue.pop()) |value| std.debug.print("{d}\n", .{value});
+```
+
+`drainAll` in `src/ring/drain.zig` pops oldest-first into a comptime callback,
+which keeps output policy out of the container.
+
 ## Layout
 
 ```
-build.zig          module declaration and `test` step
-build.zig.zon      package metadata
-src/fixedbuf.zig   FixedBuf(T, capacity), comptime checks, tests
+build.zig             module declaration and `test` step
+build.zig.zon         package metadata
+src/fixedbuf.zig      FixedBuf(T, capacity), comptime checks, tests
 src/fixed_string.zig  FixedString(capacity) byte-string wrapper, tests
-src/root.zig       public module surface
+src/ring/ring.zig     RingBuf(T, capacity) wrap-around FIFO, tests
+src/ring/drain.zig    drainAll callback drain, test
+src/root.zig          public module surface
 ```
 
 ## Tests
@@ -89,7 +107,7 @@ zig build test
 ```
 
 The suite covers the overflow paths, the all-or-nothing contract of
-`appendSlice`, self-aliasing, and LIFO pop.
+`appendSlice`, self-aliasing, LIFO pop, and wrap-around FIFO order.
 
 ## License
 
